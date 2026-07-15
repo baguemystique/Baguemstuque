@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion Administration | Bague Mystique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bleunuit: {
+              950: '#030712',
+              900: '#0B132B',
+              800: '#1C2541',
+            },
+            or: {
+              500: '#FF9F1C',
+              600: '#FF8A00'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-bleunuit-950 text-slate-100 font-sans antialiased min-h-screen flex items-center justify-center p-4">
+
+  <div class="max-w-md w-full bg-dark-card p-8 sm:p-10 rounded-3xl border border-white/10 shadow-2xl space-y-6">
+    <div class="text-center space-y-2">
+      <div class="h-14 w-14 bg-or-500 text-bleunuit-950 rounded-full flex items-center justify-center mx-auto text-2xl font-black shadow-lg">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <h2 class="text-2xl font-extrabold text-white">Espace Administration</h2>
+      <p class="text-xs text-slate-400">Accès sécurisé réservé aux gestionnaires de la plateforme Bague Mystique.</p>
+    </div>
+
+    <% if (error) { %>
+      <div class="bg-red-500/15 border border-red-500/30 text-red-400 p-4 rounded-xl text-xs flex items-center space-x-2">
+        <i class="fa-solid fa-triangle-exclamation text-base"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <form action="/admin/login" method="POST" class="space-y-4">
+      <div>
+        <label for="username" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Identifiant</label>
+        <div class="relative">
+          <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+          <input type="text" name="username" id="username" required placeholder="Identifiant admin" class="w-full bg-bleunuit-950/80 border border-white/15 rounded-xl py-3.5 pl-12 pr-4 text-white focus:outline-none focus:border-or-500">
+        </div>
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Mot de passe</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+          <input type="password" name="password" id="password" required placeholder="••••••••" class="w-full bg-bleunuit-950/80 border border-white/15 rounded-xl py-3.5 pl-12 pr-4 text-white focus:outline-none focus:border-or-500">
+        </div>
+      </div>
+
+      <button type="submit" class="w-full bg-gold-gradient text-bleunuit-950 font-extrabold py-3.5 rounded-xl hover:scale-101 transition-all shadow-lg shadow-or-500/10">
+        SE CONNECTER
+      </button>
+    </form>
+
+    <div class="text-center">
+      <a href="/" class="text-xs text-slate-500 hover:text-slate-300 transition-colors"><i class="fa-solid fa-arrow-left mr-1"></i>Retourner au site</a>
+    </div>
+  </div>
+
+</body>
+</html>

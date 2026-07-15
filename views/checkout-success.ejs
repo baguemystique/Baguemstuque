@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paiement Confirmé | Bague Mystique de Richesse</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bleunuit: {
+              950: '#030712',
+              900: '#0B132B',
+              800: '#1C2541',
+              700: '#3A506B',
+            },
+            or: {
+              500: '#FF9F1C',
+              600: '#FF8A00',
+              400: '#FFE259',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-bleunuit-950 text-slate-100 font-sans antialiased min-h-screen flex items-center justify-center p-4">
+
+  <!-- Main card success -->
+  <div class="max-w-xl w-full bg-dark-card p-8 sm:p-12 rounded-3xl border border-white/10 shadow-2xl space-y-8 text-center relative overflow-hidden">
+    <!-- Confetti aura backdrops -->
+    <div class="absolute -top-10 -left-10 h-32 w-32 bg-emerald-500/10 rounded-full blur-2xl"></div>
+    <div class="absolute -bottom-10 -right-10 h-32 w-32 bg-or-500/10 rounded-full blur-2xl"></div>
+
+    <div class="space-y-4">
+      <div class="h-20 w-20 bg-emerald-500 text-slate-900 rounded-full flex items-center justify-center mx-auto text-4xl shadow-xl shadow-emerald-500/20 animate-bounce">
+        <i class="fa-solid fa-check-double"></i>
+      </div>
+      <span class="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full font-black uppercase tracking-widest">PAIEMENT REÇU AVEC SUCCÈS</span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white font-serif">Merci Pour Votre Achat !</h1>
+      <p class="text-slate-300 text-sm max-w-sm mx-auto">Votre paiement a été traité en toute sécurité via Maketou. Votre Bague Mystique de Richesse est désormais réservée.</p>
+    </div>
+
+    <!-- Payment details card -->
+    <div class="bg-bleunuit-950/80 p-6 rounded-2xl border border-white/5 space-y-3 text-left text-sm">
+      <div class="flex justify-between items-center text-xs text-slate-400 border-b border-white/5 pb-2">
+        <span>Détail de la transaction :</span>
+        <span class="text-emerald-400 font-bold"><i class="fa-solid fa-lock mr-1"></i> Chiffré</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-400">Code Commande :</span>
+        <strong class="text-white"><%= order_code %></strong>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-400">ID Transaction :</span>
+        <span class="text-or-400 font-mono"><%= payment_id %></span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-400">Montant payé :</span>
+        <strong class="text-emerald-400"><%= amount %> FCFA</strong>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-400">Méthode utilisée :</span>
+        <span class="text-white font-semibold"><%= operator %></span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-400">Livraison :</span>
+        <span class="text-green-400 font-extrabold uppercase">Offerte • Suivie</span>
+      </div>
+    </div>
+
+    <!-- Next Actions -->
+    <div class="space-y-4">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Quelle est la prochaine étape ?</h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <a href="/suivi?q=<%= order_code %>" class="bg-or-500 text-bleunuit-950 font-extrabold py-3.5 px-6 rounded-xl hover:bg-or-600 transition-all text-sm flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-truck-fast"></i>
+          <span>Suivre mon colis</span>
+        </a>
+        <a href="https://wa.me/22964044423?text=Bonjour,%20mon%20paiement%20est%20effectué%20pour%20la%20commande%20<%= order_code %>."
+           target="_blank"
+           class="bg-white/5 border border-white/10 text-white font-bold py-3.5 px-6 rounded-xl hover:bg-white/10 transition-all text-sm flex items-center justify-center space-x-2">
+          <i class="fa-brands fa-whatsapp text-green-500"></i>
+          <span>Discuter avec l'expéditeur</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Contact support block -->
+    <div class="border-t border-white/5 pt-6 text-xs text-slate-500">
+      <p>Un email de confirmation contenant votre facture vous a également été envoyé.</p>
+      <p class="mt-2">Besoin d'aide ? Écrivez-nous à <a href="mailto:dah1bossou@gmail.com" class="text-slate-400 hover:text-or-500 transition-all font-semibold">dah1bossou@gmail.com</a></p>
+    </div>
+
+  </div>
+
+  <!-- WhatsApp Float Button -->
+  <a href="https://wa.me/22964044423?text=Bonjour,%20je%20souhaite%20commander%20une%20Bague%20Mystique%20de%20Richesse."
+     target="_blank"
+     class="fixed bottom-6 right-6 z-50 bg-green-500 hover:bg-green-600 text-white h-16 w-16 rounded-full flex items-center justify-center shadow-2xl transition-all hover:scale-115 whatsapp-float duration-300">
+    <i class="fa-brands fa-whatsapp text-3xl"></i>
+  </a>
+</body>
+</html>

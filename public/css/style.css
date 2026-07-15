@@ -1,0 +1,94 @@
+/* Premium custom styling for Bague Mystique */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Montserrat', sans-serif;
+}
+
+h1, h2, h3, .font-serif {
+  font-family: 'Playfair Display', serif;
+}
+
+body {
+  background-color: #050b14;
+  color: #f8fafc;
+}
+
+/* Custom Gradients */
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #FFB800 0%, #FF8A00 100%);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #FFE259 0%, #FFA751 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bg-blue-gradient {
+  background: linear-gradient(135deg, #0B132B 0%, #1C2541 100%);
+}
+
+.bg-dark-card {
+  background-color: rgba(28, 37, 65, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.bg-dark-card-active {
+  border-color: #FF9F1C;
+  box-shadow: 0 0 20px rgba(255, 159, 28, 0.15);
+}
+
+/* Glow and Animations */
+.glow-gold:hover {
+  box-shadow: 0 0 25px rgba(255, 159, 28, 0.4);
+  transform: translateY(-2px);
+}
+
+@keyframes pulse-whatsapp {
+  0% {
+    transform: scale(1) rotate(0);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  }
+  70% {
+    transform: scale(1.08) rotate(5deg);
+    box-shadow: 0 0 0 15px rgba(34, 197, 94, 0);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+
+.whatsapp-float {
+  animation: pulse-whatsapp 2s infinite ease-in-out;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #050b14;
+}
+::-webkit-scrollbar-thumb {
+  background: #1c2541;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FF9F1C;
+}
+
+/* Animations */
+.fade-in-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease-out;
+}
+
+.fade-in-on-scroll.appear {
+  opacity: 1;
+  transform: translateY(0);
+}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suivi de Commande | Bague Mystique de Richesse</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bleunuit: {
+              950: '#030712',
+              900: '#0B132B',
+              800: '#1C2541',
+              700: '#3A506B',
+            },
+            or: {
+              500: '#FF9F1C',
+              600: '#FF8A00',
+              400: '#FFE259',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-bleunuit-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="bg-bleunuit-900 border-b border-white/10 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <a href="/" class="flex items-center space-x-3">
+        <div class="h-10 w-10 bg-or-500 rounded-full flex items-center justify-center">
+          <i class="fa-solid fa-ring text-bleunuit-950 text-xl"></i>
+        </div>
+        <div>
+          <span class="text-xl font-extrabold uppercase tracking-wider text-white">Bague <span class="text-or-500">Mystique</span></span>
+        </div>
+      </a>
+      <a href="/" class="text-sm font-bold text-slate-300 hover:text-or-500 transition-colors">
+        <i class="fa-solid fa-arrow-left mr-1.5"></i>Retour à l'accueil
+      </a>
+    </div>
+  </header>
+
+  <!-- Tracking Content -->
+  <main class="flex-grow flex items-center justify-center py-16 px-4">
+    <div class="max-w-xl w-full bg-dark-card p-6 sm:p-10 rounded-3xl border border-white/10 shadow-2xl space-y-8">
+      <div class="text-center space-y-2">
+        <div class="inline-flex h-12 w-12 rounded-full bg-or-500/10 text-or-500 items-center justify-center text-xl border border-or-500/20 mb-2">
+          <i class="fa-solid fa-truck-fast"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Suivi de votre Colis Mystique</h2>
+        <p class="text-sm text-slate-400">Entrez votre code de commande (ex: BM-XXXX) ou votre adresse e-mail pour connaître l'état de votre envoi.</p>
+      </div>
+
+      <!-- Tracking Search Form -->
+      <form action="/suivi" method="GET" class="space-y-4">
+        <div>
+          <label for="q" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Code Commande ou Email</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+            <input type="text" name="q" id="q" value="<%= query || '' %>" required placeholder="Ex: BM-5832 ou email@exemple.com" class="w-full bg-bleunuit-950/80 border border-white/15 rounded-xl py-3.5 pl-12 pr-4 text-white focus:outline-none focus:border-or-500">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-gold-gradient text-bleunuit-950 font-extrabold py-3.5 rounded-xl hover:scale-101 transition-all shadow-lg shadow-or-500/10">
+          RECHERCHER LE COLIS
+        </button>
+      </form>
+
+      <!-- Search Results Area -->
+      <% if (searched) { %>
+        <div class="border-t border-white/10 pt-8 space-y-6">
+          <% if (orders && orders.length > 0) { %>
+            <div class="text-sm font-bold text-green-400 mb-4 flex items-center space-x-2">
+              <i class="fa-solid fa-circle-check"></i>
+              <span><%= orders.length %> commande(s) trouvée(s) :</span>
+            </div>
+
+            <div class="space-y-6">
+              <% orders.forEach(function(order) { %>
+                <div class="bg-bleunuit-950/80 p-5 rounded-2xl border border-white/5 space-y-4">
+                  <!-- Order Code & Date -->
+                  <div class="flex justify-between items-center text-xs text-slate-400 border-b border-white/5 pb-2">
+                    <span>Code: <strong class="text-or-500"><%= order.order_code %></strong></span>
+                    <span>Date: <%= new Date(order.created_at).toLocaleDateString('fr-FR') %></span>
+                  </div>
+
+                  <!-- Details -->
+                  <div class="grid grid-cols-2 gap-y-2 text-xs">
+                    <span class="text-slate-400">Client:</span>
+                    <span class="text-right text-white font-bold"><%= order.customer_name %></span>
+
+                    <span class="text-slate-400">Configuration:</span>
+                    <span class="text-right text-white font-bold">Couleur <%= order.color %>, Taille <%= order.size %></span>
+
+                    <span class="text-slate-400">Pays & Adresse:</span>
+                    <span class="text-right text-white"><%= order.customer_country %>, <%= order.customer_address %></span>
+
+                    <span class="text-slate-400">Paiement Maketou:</span>
+                    <span class="text-right font-bold <%= order.payment_status === 'Payé' ? 'text-green-400' : 'text-yellow-400' %>">
+                      <%= order.payment_status %>
+                    </span>
+
+                    <span class="text-slate-400">Montant payé:</span>
+                    <span class="text-right font-bold text-or-500"><%= order.amount %> FCFA</span>
+                  </div>
+
+                  <!-- Status Visual Indicator -->
+                  <div class="bg-bleunuit-900 p-4 rounded-xl space-y-3">
+                    <div class="flex justify-between items-center text-xs">
+                      <span class="text-slate-400">Statut de livraison :</span>
+                      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase
+                        <%= order.tracking_status === 'Livré' ? 'bg-green-500/20 text-green-400' :
+                            order.tracking_status === 'Expédié' ? 'bg-blue-500/20 text-blue-400' :
+                            'bg-yellow-500/20 text-yellow-400' %>">
+                        <%= order.tracking_status %>
+                      </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="relative w-full h-2 bg-bleunuit-950 rounded-full overflow-hidden">
+                      <div class="absolute top-0 left-0 h-full bg-or-500 rounded-full transition-all duration-500"
+                        style="width: <%= order.tracking_status === 'Livré' ? '100%' : order.tracking_status === 'Expédié' ? '66%' : '33%' %>">
+                      </div>
+                    </div>
+
+                    <!-- Step Labels -->
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                      <span class="<%= order.tracking_status === 'En cours de traitement' || order.tracking_status === 'Expédié' || order.tracking_status === 'Livré' ? 'text-or-400 font-bold' : '' %>">Traitement</span>
+                      <span class="<%= order.tracking_status === 'Expédié' || order.tracking_status === 'Livré' ? 'text-or-400 font-bold' : '' %>">Expédié</span>
+                      <span class="<%= order.tracking_status === 'Livré' ? 'text-or-400 font-bold' : '' %>">Livré</span>
+                    </div>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <div class="bg-red-500/10 border border-red-500/20 p-5 rounded-2xl text-center text-sm space-y-2">
+              <i class="fa-solid fa-triangle-exclamation text-red-400 text-2xl"></i>
+              <p class="text-white font-bold">Aucune commande trouvée</p>
+              <p class="text-xs text-slate-400">Nous n'avons trouvé aucun colis correspondant à "<%= query %>". Veuillez vérifier l'orthographe du code ou de l'email.</p>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <!-- Footer Info block -->
+  <footer class="bg-bleunuit-900 border-t border-white/10 py-8 text-center text-xs text-slate-500 space-y-3">
+    <p>Besoin d'aide supplémentaire ? Contactez notre support mondial 24h/7j :</p>
+    <div class="flex justify-center space-x-6 text-slate-400">
+      <a href="https://wa.me/22964044423" class="hover:text-or-500 transition-colors"><i class="fa-brands fa-whatsapp text-green-500 mr-1.5"></i>+229 64 04 44 23</a>
+      <a href="mailto:dah1bossou@gmail.com" class="hover:text-or-500 transition-colors"><i class="fa-solid fa-envelope text-or-500 mr-1.5"></i>dah1bossou@gmail.com</a>
+    </div>
+    <p>© 2026 Bague Mystique de Richesse. Tous droits réservés.</p>
+  </footer>
+
+  <!-- WhatsApp Float Button -->
+  <a href="https://wa.me/22964044423?text=Bonjour,%20je%20souhaite%20commander%20une%20Bague%20Mystique%20de%20Richesse."
+     target="_blank"
+     class="fixed bottom-6 right-6 z-50 bg-green-500 hover:bg-green-600 text-white h-16 w-16 rounded-full flex items-center justify-center shadow-2xl transition-all hover:scale-115 whatsapp-float duration-300">
+    <i class="fa-brands fa-whatsapp text-3xl"></i>
+  </a>
+</body>
+</html>
