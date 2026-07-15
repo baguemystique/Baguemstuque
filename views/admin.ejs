@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de Bord Administrateur | Bague Mystique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bleunuit: {
+              950: '#030712',
+              900: '#0B132B',
+              800: '#1C2541',
+              700: '#3A506B',
+            },
+            or: {
+              500: '#FF9F1C',
+              600: '#FF8A00',
+              400: '#FFE259',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-bleunuit-950 text-slate-100 font-sans antialiased min-h-screen">
+
+  <!-- Top bar / Navigation -->
+  <header class="bg-bleunuit-900 border-b border-white/10 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="h-10 w-10 bg-or-500 rounded-full flex items-center justify-center">
+          <i class="fa-solid fa-ring text-bleunuit-950 text-xl"></i>
+        </div>
+        <div>
+          <span class="text-xl font-extrabold uppercase tracking-wider text-white">Bague <span class="text-or-500">Mystique</span></span>
+          <span class="block text-[10px] text-slate-400 font-mono tracking-widest">ESPACE GESTION ADMIN</span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4 text-sm">
+        <span class="text-xs text-slate-400 bg-white/5 border border-white/10 px-3 py-1 rounded-full"><i class="fa-solid fa-circle text-green-500 mr-1.5 text-[8px] animate-pulse"></i>Session Admin Active</span>
+        <a href="/admin/logout" class="bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white px-4 py-2 rounded-full border border-red-500/20 transition-all font-semibold">
+          <i class="fa-solid fa-power-off mr-2"></i>Déconnexion
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Flash notifications -->
+    <% if (success_msg) { %>
+      <div class="mb-8 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 p-4 rounded-xl text-sm flex items-center space-x-2">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span><%= success_msg %></span>
+      </div>
+    <% } %>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+      <!-- Side Tabs Menu -->
+      <div class="lg:col-span-1 space-y-2">
+        <div class="bg-dark-card p-4 rounded-2xl border border-white/5 space-y-1">
+          <button onclick="switchAdminTab('stats', this)" class="w-full text-left py-3 px-4 rounded-xl flex items-center space-x-3 text-sm font-bold bg-or-500 text-bleunuit-950 transition-all tab-btn">
+            <i class="fa-solid fa-chart-line text-lg w-6"></i>
+            <span>Statistiques & Synthèse</span>
+          </button>
+          <button onclick="switchAdminTab('orders', this)" class="w-full text-left py-3 px-4 rounded-xl flex items-center space-x-3 text-sm font-bold text-slate-300 hover:bg-white/5 hover:text-white transition-all tab-btn">
+            <i class="fa-solid fa-receipt text-lg w-6"></i>
+            <span>Commandes & Clients</span>
+          </button>
+          <button onclick="switchAdminTab('products', this)" class="w-full text-left py-3 px-4 rounded-xl flex items-center space-x-3 text-sm font-bold text-slate-300 hover:bg-white/5 hover:text-white transition-all tab-btn">
+            <i class="fa-solid fa-tags text-lg w-6"></i>
+            <span>Produits & Tarifs</span>
+          </button>
+          <button onclick="switchAdminTab('sizes', this)" class="w-full text-left py-3 px-4 rounded-xl flex items-center space-x-3 text-sm font-bold text-slate-300 hover:bg-white/5 hover:text-white transition-all tab-btn">
+            <i class="fa-solid fa-cube text-lg w-6"></i>
+            <span>Tailles & Couleurs</span>
+          </button>
+          <button onclick="switchAdminTab('testimonials', this)" class="w-full text-left py-3 px-4 rounded-xl flex items-center space-x-3 text-sm font-bold text-slate-300 hover:bg-white/5 hover:text-white transition-all tab-btn">
+            <i class="fa-solid fa-comments text-lg w-6"></i>
+            <span>Témoignages Clients</span>
+          </button>
+          <button onclick="switchAdminTab('promotions', this)" class="w-full text-left py-3 px-4 rounded-xl flex items-center space-x-3 text-sm font-bold text-slate-300 hover:bg-white/5 hover:text-white transition-all tab-btn">
+            <i class="fa-solid fa-percentage text-lg w-6"></i>
+            <span>Promotions & Codes</span>
+          </button>
+          <button onclick="switchAdminTab('settings', this)" class="w-full text-left py-3 px-4 rounded-xl flex items-center space-x-3 text-sm font-bold text-slate-300 hover:bg-white/5 hover:text-white transition-all tab-btn">
+            <i class="fa-solid fa-sliders text-lg w-6"></i>
+            <span>Paramètres Généraux</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Panel area -->
+      <div class="lg:col-span-3 space-y-8">
+
+        <!-- Tab 1: STATS -->
+        <div id="panel-stats" class="space-y-8 admin-panel">
+
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="bg-dark-card p-6 rounded-2xl border border-white/5 relative">
+              <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Chiffre d'affaires payé</span>
+              <span class="block text-3xl font-black text-emerald-400 mt-2"><%= total_revenue %> FCFA</span>
+              <span class="block text-[11px] text-slate-500 mt-1">Exclut les commandes en attente</span>
+            </div>
+            <div class="bg-dark-card p-6 rounded-2xl border border-white/5">
+              <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Commandes Payées</span>
+              <span class="block text-3xl font-black text-or-500 mt-2"><%= paid_orders_count %></span>
+              <span class="block text-[11px] text-slate-500 mt-1">Sur <%= total_orders_count %> commandes totales</span>
+            </div>
+            <div class="bg-dark-card p-6 rounded-2xl border border-white/5">
+              <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Panier moyen</span>
+              <span class="block text-3xl font-black text-white mt-2"><%= avg_basket %> FCFA</span>
+              <span class="block text-[11px] text-slate-500 mt-1">Sur les transactions complétées</span>
+            </div>
+          </div>
+
+          <!-- Quick Distribution List -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-dark-card p-6 rounded-2xl border border-white/5">
+              <h3 class="text-lg font-bold text-white mb-4 border-b border-white/5 pb-2"><i class="fa-solid fa-cube text-or-500 mr-2"></i>Distribution des Tailles</h3>
+              <ul class="space-y-3">
+                <% size_dist.forEach(function(item) { %>
+                  <li class="flex justify-between text-sm">
+                    <span class="text-slate-400">Taille <%= item.size %></span>
+                    <strong class="text-white"><%= item.count %> commande(s)</strong>
+                  </li>
+                <% }); %>
+              </ul>
+            </div>
+            <div class="bg-dark-card p-6 rounded-2xl border border-white/5">
+              <h3 class="text-lg font-bold text-white mb-4 border-b border-white/5 pb-2"><i class="fa-solid fa-droplet text-or-500 mr-2"></i>Distribution des Couleurs</h3>
+              <ul class="space-y-3">
+                <% color_dist.forEach(function(item) { %>
+                  <li class="flex justify-between text-sm">
+                    <span class="text-slate-400"><%= item.color %></span>
+                    <strong class="text-white"><%= item.count %> commande(s)</strong>
+                  </li>
+                <% }); %>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: ORDERS -->
+        <div id="panel-orders" class="space-y-8 admin-panel hidden">
+          <div class="bg-dark-card p-6 rounded-2xl border border-white/5">
+            <div class="flex justify-between items-center mb-6">
+              <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-table-list text-or-500 mr-2"></i>Gestion des Commandes</h3>
+              <span class="text-xs text-slate-400">Total : <%= orders.length %> commandes</span>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-bleunuit-950 text-slate-400 uppercase tracking-wider">
+                  <tr>
+                    <th class="py-3 px-4">Code</th>
+                    <th class="py-3 px-4">Client</th>
+                    <th class="py-3 px-4">Pays / Tel</th>
+                    <th class="py-3 px-4">Config</th>
+                    <th class="py-3 px-4">Montant</th>
+                    <th class="py-3 px-4">Paiement</th>
+                    <th class="py-3 px-4">Livraison</th>
+                    <th class="py-3 px-4 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  <% orders.forEach(function(order) { %>
+                    <tr class="hover:bg-white/2">
+                      <td class="py-4 px-4 font-bold text-or-500"><%= order.order_code %></td>
+                      <td class="py-4 px-4">
+                        <div class="font-semibold text-white"><%= order.customer_name %></div>
+                        <div class="text-[10px] text-slate-500"><%= order.customer_email %></div>
+                      </td>
+                      <td class="py-4 px-4">
+                        <div><%= order.customer_country %></div>
+                        <div class="text-[10px] text-slate-500"><%= order.customer_whatsapp %></div>
+                      </td>
+                      <td class="py-4 px-4 font-bold">
+                        <%= order.color %>, T<%= order.size %>
+                      </td>
+                      <td class="py-4 px-4 text-emerald-400 font-bold"><%= order.amount %> FCFA</td>
+                      <td class="py-4 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase <%= order.payment_status === 'Payé' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-yellow-500/20 text-yellow-400' %>">
+                          <%= order.payment_status %>
+                        </span>
+                      </td>
+                      <td class="py-4 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase <%= order.tracking_status === 'Livré' ? 'bg-green-500/20 text-green-400' : order.tracking_status === 'Expédié' ? 'bg-blue-500/20 text-blue-400' : 'bg-yellow-500/20 text-yellow-400' %>">
+                          <%= order.tracking_status %>
+                        </span>
+                      </td>
+                      <td class="py-4 px-4">
+                        <div class="flex items-center justify-center space-x-2">
+                          <!-- Update form -->
+                          <form action="/admin/orders/update" method="POST" class="inline-flex items-center space-x-1">
+                            <input type="hidden" name="order_code" value="<%= order.order_code %>">
+                            <select name="tracking_status" onchange="this.form.submit()" class="bg-bleunuit-950 border border-white/10 text-white rounded px-2 py-1 text-[10px]">
+                              <option value="En cours de traitement" <%= order.tracking_status === 'En cours de traitement' ? 'selected' : '' %>>Traitement</option>
+                              <option value="Expédié" <%= order.tracking_status === 'Expédié' ? 'selected' : '' %>>Expédié</option>
+                              <option value="Livré" <%= order.tracking_status === 'Livré' ? 'selected' : '' %>>Livré</option>
+                            </select>
+                            <select name="payment_status" onchange="this.form.submit()" class="bg-bleunuit-950 border border-white/10 text-white rounded px-2 py-1 text-[10px]">
+                              <option value="En attente" <%= order.payment_status === 'En attente' ? 'selected' : '' %>>En attente</option>
+                              <option value="Payé" <%= order.payment_status === 'Payé' ? 'selected' : '' %>>Payé</option>
+                            </select>
+                          </form>
+                          <!-- Delete -->
+                          <form action="/admin/orders/delete" method="POST" onsubmit="return confirm('Confirmer la suppression de cette commande ?')" class="inline">
+                            <input type="hidden" name="id" value="<%= order.id %>">
+                            <button type="submit" class="text-red-400 hover:text-red-600 p-1.5"><i class="fa-solid fa-trash"></i></button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: PRODUCTS -->
+        <div id="panel-products" class="space-y-8 admin-panel hidden">
+          <div class="bg-dark-card p-6 rounded-2xl border border-white/5">
+            <h3 class="text-xl font-bold text-white mb-6"><i class="fa-solid fa-ring text-or-500 mr-2"></i>Gestion de la Bague</h3>
+
+            <% products.forEach(function(prod) { %>
+              <form action="/admin/products/update" method="POST" class="space-y-6">
+                <input type="hidden" name="id" value="<%= prod.id %>">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-2">Nom du Produit</label>
+                    <input type="text" name="name" value="<%= prod.name %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-sm">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-2">Prix Promo Tunnel de Vente (FCFA)</label>
+                    <input type="number" name="price" value="<%= prod.price %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-sm">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-2">Prix d'origine (Barré) (FCFA)</label>
+                    <input type="number" name="original_price" value="<%= prod.original_price %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-sm">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-2">Image Principale URL</label>
+                    <input type="text" name="image_url" value="<%= prod.image_url %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-sm">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-2">Description</label>
+                  <textarea name="description" rows="4" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-sm"><%= prod.description %></textarea>
+                </div>
+
+                <button type="submit" class="bg-or-500 text-bleunuit-950 font-extrabold px-6 py-3 rounded-xl hover:bg-or-600 transition-all text-sm">
+                  Enregistrer les modifications
+                </button>
+              </form>
+            <% }); %>
+          </div>
+        </div>
+
+        <!-- Tab 4: SIZES & COLORS -->
+        <div id="panel-sizes" class="space-y-8 admin-panel hidden">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <!-- Sizes crud -->
+            <div class="bg-dark-card p-6 rounded-2xl border border-white/5 space-y-6">
+              <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-ruler text-or-500 mr-2"></i>Tailles Disponibles</h3>
+
+              <ul class="divide-y divide-white/5">
+                <% sizes.forEach(function(sizeObj) { %>
+                  <li class="py-3 flex justify-between items-center text-sm">
+                    <span class="font-bold text-white">Taille <%= sizeObj.name %></span>
+                    <form action="/admin/sizes/delete" method="POST" class="inline">
+                      <input type="hidden" name="id" value="<%= sizeObj.id %>">
+                      <button type="submit" class="text-red-400 hover:text-red-600 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Supprimer</button>
+                    </form>
+                  </li>
+                <% }); %>
+              </ul>
+
+              <form action="/admin/sizes/add" method="POST" class="flex space-x-2">
+                <input type="text" name="name" required placeholder="Ex: 55" class="flex-1 bg-bleunuit-950 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm">
+                <button type="submit" class="bg-or-500 text-bleunuit-950 font-bold px-4 rounded-xl text-xs">AJOUTER</button>
+              </form>
+            </div>
+
+            <!-- Colors crud -->
+            <div class="bg-dark-card p-6 rounded-2xl border border-white/5 space-y-6">
+              <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-palette text-or-500 mr-2"></i>Couleurs Disponibles</h3>
+
+              <ul class="divide-y divide-white/5">
+                <% colors.forEach(function(col) { %>
+                  <li class="py-3 flex justify-between items-center text-sm">
+                    <span class="font-bold text-white"><%= col.name %></span>
+                    <form action="/admin/colors/delete" method="POST" class="inline">
+                      <input type="hidden" name="id" value="<%= col.id %>">
+                      <button type="submit" class="text-red-400 hover:text-red-600 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Supprimer</button>
+                    </form>
+                  </li>
+                <% }); %>
+              </ul>
+
+              <form action="/admin/colors/add" method="POST" class="flex space-x-2">
+                <input type="text" name="name" required placeholder="Ex: Rose Gold" class="flex-1 bg-bleunuit-950 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm">
+                <button type="submit" class="bg-or-500 text-bleunuit-950 font-bold px-4 rounded-xl text-xs">AJOUTER</button>
+              </form>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 5: TESTIMONIALS -->
+        <div id="panel-testimonials" class="space-y-8 admin-panel hidden">
+          <div class="bg-dark-card p-6 rounded-2xl border border-white/5 space-y-6">
+            <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-comments text-or-500 mr-2"></i>Gestion des Témoignages</h3>
+
+            <div class="space-y-4">
+              <% testimonials.forEach(function(testi) { %>
+                <div class="bg-bleunuit-950/80 p-4 rounded-xl border border-white/5 flex justify-between items-center text-xs">
+                  <div>
+                    <strong class="text-white text-sm"><%= testi.name %> (<%= testi.country %>)</strong>
+                    <div class="text-or-500 my-1">Rating: <%= testi.rating %>/5</div>
+                    <p class="text-slate-400 mt-1">"<%= testi.comment %>"</p>
+                  </div>
+                  <form action="/admin/testimonials/delete" method="POST" class="ml-4">
+                    <input type="hidden" name="id" value="<%= testi.id %>">
+                    <button type="submit" class="bg-red-500/10 text-red-400 border border-red-500/20 px-3 py-1.5 rounded-lg hover:bg-red-500 hover:text-white transition-all">Supprimer</button>
+                  </form>
+                </div>
+              <% }); %>
+            </div>
+
+            <div class="border-t border-white/10 pt-6">
+              <h4 class="text-sm font-bold text-white mb-4">Créer un nouveau témoignage</h4>
+              <form action="/admin/testimonials/add" method="POST" class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-2">Nom Complet</label>
+                    <input type="text" name="name" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-2">Pays</label>
+                    <input type="text" name="country" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-2">Note (1 à 5)</label>
+                    <input type="number" name="rating" min="1" max="5" value="5" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-2">Commentaire</label>
+                  <textarea name="comment" rows="3" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs"></textarea>
+                </div>
+                <button type="submit" class="bg-or-500 text-bleunuit-950 font-bold px-5 py-2.5 rounded-xl text-xs">AJOUTER LE TÉMOIGNAGE</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 6: PROMOTIONS -->
+        <div id="panel-promotions" class="space-y-8 admin-panel hidden">
+          <div class="bg-dark-card p-6 rounded-2xl border border-white/5 space-y-6">
+            <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-tag text-or-500 mr-2"></i>Gestion des Codes Promos</h3>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-bleunuit-950 text-slate-400 uppercase tracking-wider">
+                  <tr>
+                    <th class="py-3 px-4">Code Promo</th>
+                    <th class="py-3 px-4">Réduction (%)</th>
+                    <th class="py-3 px-4">État</th>
+                    <th class="py-3 px-4 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  <% promotions.forEach(function(promo) { %>
+                    <tr class="hover:bg-white/2">
+                      <td class="py-4 px-4 font-bold text-white uppercase"><%= promo.code %></td>
+                      <td class="py-4 px-4 font-extrabold text-or-500">-<%= promo.discount_percent %>%</td>
+                      <td class="py-4 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase <%= promo.active === 1 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400' %>">
+                          <%= promo.active === 1 ? 'Actif' : 'Inactif' %>
+                        </span>
+                      </td>
+                      <td class="py-4 px-4 text-center">
+                        <form action="/admin/promotions/toggle" method="POST" class="inline">
+                          <input type="hidden" name="id" value="<%= promo.id %>">
+                          <input type="hidden" name="active" value="<%= promo.active === 1 ? 0 : 1 %>">
+                          <button type="submit" class="text-indigo-400 hover:text-indigo-300 mr-4 font-bold">Activer/Désactiver</button>
+                        </form>
+                        <form action="/admin/promotions/delete" method="POST" class="inline" onsubmit="return confirm('Supprimer ce code promo ?')">
+                          <input type="hidden" name="id" value="<%= promo.id %>">
+                          <button type="submit" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="border-t border-white/10 pt-6">
+              <h4 class="text-sm font-bold text-white mb-4">Ajouter un nouveau code promo</h4>
+              <form action="/admin/promotions/add" method="POST" class="flex space-x-3 text-xs">
+                <input type="text" name="code" required placeholder="CODEPROMO" class="flex-1 bg-bleunuit-950 border border-white/10 rounded-xl px-4 py-3 text-white text-xs uppercase">
+                <input type="number" name="discount_percent" min="1" max="99" required placeholder="Pourcentage (ex: 20)" class="flex-1 bg-bleunuit-950 border border-white/10 rounded-xl px-4 py-3 text-white text-xs">
+                <button type="submit" class="bg-or-500 text-bleunuit-950 font-bold px-6 rounded-xl">AJOUTER</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 7: SETTINGS -->
+        <div id="panel-settings" class="space-y-8 admin-panel hidden">
+          <div class="bg-dark-card p-6 rounded-2xl border border-white/5">
+            <h3 class="text-xl font-bold text-white mb-6"><i class="fa-solid fa-sliders text-or-500 mr-2"></i>Paramètres de la Plateforme</h3>
+
+            <form action="/admin/settings/update" method="POST" class="space-y-6 text-sm">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-2">Nom de la Plateforme</label>
+                  <input type="text" name="site_name" value="<%= settings.site_name %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-2">Devise par défaut</label>
+                  <input type="text" name="currency" value="<%= settings.currency %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-2">E-mail de contact global</label>
+                  <input type="email" name="contact_email" value="<%= settings.contact_email %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-2">Numéro WhatsApp global</label>
+                  <input type="text" name="contact_whatsapp" value="<%= settings.contact_whatsapp %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 mb-2">Message WhatsApp Préfini (Bouton flottant)</label>
+                <input type="text" name="whatsapp_message" value="<%= settings.whatsapp_message %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-2">Titre de la Bannière d'accueil</label>
+                  <input type="text" name="banner_title" value="<%= settings.banner_title %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-2">Sous-titre / Clause de non-responsabilité</label>
+                  <textarea name="banner_subtitle" rows="3" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs"><%= settings.banner_subtitle %></textarea>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-2">Texte de Garantie</label>
+                  <input type="text" name="guarantee_text" value="<%= settings.guarantee_text %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-2">Infos Livraison</label>
+                  <input type="text" name="delivery_info" value="<%= settings.delivery_info %>" required class="w-full bg-bleunuit-950 border border-white/10 rounded-xl p-3 text-white text-xs">
+                </div>
+              </div>
+
+              <button type="submit" class="bg-or-500 text-bleunuit-950 font-extrabold px-6 py-3 rounded-xl hover:bg-or-600 transition-all text-xs">
+                Mettre à jour les paramètres globaux
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function switchAdminTab(tabId, btnElement) {
+      // Hide all panels
+      const panels = document.querySelectorAll('.admin-panel');
+      panels.forEach(p => p.classList.add('hidden'));
+
+      // Show active panel
+      document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+
+      // Update button colors
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(b => {
+        b.className = "w-full text-left py-3 px-4 rounded-xl flex items-center space-x-3 text-sm font-bold text-slate-300 hover:bg-white/5 hover:text-white transition-all tab-btn";
+      });
+
+      btnElement.className = "w-full text-left py-3 px-4 rounded-xl flex items-center space-x-3 text-sm font-bold bg-or-500 text-bleunuit-950 transition-all tab-btn";
+    }
+  </script>
+</body>
+</html>
